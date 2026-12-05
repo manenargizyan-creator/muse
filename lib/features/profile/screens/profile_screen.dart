@@ -138,7 +138,15 @@ class ProfileScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 22),
-              MuseButton(text: 'Edit profile', onPressed: () {}),
+
+              // Edit Profile button
+              MuseButton(
+                text: 'Edit profile',
+                onPressed: () {
+                  context.push('/edit-profile');
+                },
+              ),
+
               const SizedBox(height: 20),
               OutlinedButton.icon(
                 onPressed: () {

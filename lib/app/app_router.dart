@@ -12,6 +12,7 @@ import '../features/explore/screens/following_screen.dart';
 import '../features/notifications/screens/notifications_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/profile/screens/complete_profile_screen.dart';
+import '../features/profile/screens/edit_profile_screen.dart';
 import '../features/stories/screens/create_story_screen.dart';
 import '../features/stories/screens/story_viewer_screen.dart';
 import '../features/stories/models/story.dart';
@@ -70,9 +71,13 @@ final GoRouter appRouter = GoRouter(
       name: 'story-viewer',
       builder: (context, state) {
         final story = state.extra as Story;
-
         return StoryViewerScreen(story: story, isMyStory: false);
       },
+    ),
+    GoRoute(
+      path: '/edit-profile',
+      name: 'edit-profile',
+      builder: (context, state) => const EditProfileScreen(),
     ),
     GoRoute(
       path: '/login',
