@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId)
+        && request.resource.data.uid == userId
+        && request.resource.data.keys().hasAll([
+          'uid',
+          'name',
+          'username',
+          'usernameLower',
+          'email',
+          'photoUrl',
+          'bio',
+          'followersCount',
+          'followingCount',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'name',
+          'username',
+          'usernameLower',
+          'email',
+          'phoneNumber',
+          'photoUrl',
+          'bio',
+          'followersCount',
+          'followingCount',
+          'createdAt'
+        ]);
+      allow update: if owns(userId)
+        && request.resource.data.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'username',
+          'usernameLower',
+          'photoUrl',
+          'bio'
+        ]);
+      allow delete: if false;
+
+      match /notifications/{notificationId} {
+        allow read, delete: if owns(userId);
+        allow update: if owns(userId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['isRead'])
+          && request.resource.data.isRead is bool;
+        allow create: if false;
+      }
+    }
+
+    match /usernames/{username} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'username']);
+      allow update, delete: if false;
+    }
+
+    match /stories/{storyId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasAll([
+          'userId',
+          'userName',
+          'userPhotoUrl',
+          'imageUrl',
+          'createdAt',
+          'expiresAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'userId',
+          'userName',
+          'userPhotoUrl',
+          'imageUrl',
+          'createdAt',
+          'expiresAt'
+        ]);
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
