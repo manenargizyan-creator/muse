@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/youtube_short.dart';
@@ -20,9 +22,12 @@ class YouTubeShortsService {
 
   static const _configuredApiKey = String.fromEnvironment('YOUTUBE_API_KEY');
   static const _apiBase = 'www.googleapis.com';
+  static const _androidIdentityChannel =
+      MethodChannel('com.example.muse_app/android_identity');
 
   final http.Client _client;
   final String _apiKey;
+  Future<Map<String, String>>? _androidHeaders;
 
   void close() => _client.close();
 
@@ -84,8 +89,9 @@ class YouTubeShortsService {
     String path,
     Map<String, String> queryParameters,
   ) async {
+    final headers = await _requestHeaders();
     final response = await _client
-        .get(Uri.https(_apiBase, path, queryParameters))
+        .get(Uri.https(_apiBase, path, queryParameters), headers: headers)
         .timeout(const Duration(seconds: 20));
     final decoded = jsonDecode(response.body);
 
@@ -108,6 +114,34 @@ class YouTubeShortsService {
     }
 
     return decoded;
+  }
+
+  Future<Map<String, String>> _requestHeaders() {
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      return Future.value(const {});
+    }
+
+    return _androidHeaders ??= _loadAndroidHeaders();
+  }
+
+  Future<Map<String, String>> _loadAndroidHeaders() async {
+    final identity = await _androidIdentityChannel
+        .invokeMapMethod<String, String>('getIdentity');
+    final packageName = identity?['packageName'];
+    final certificateSha1 = identity?['certificateSha1'];
+    if (packageName == null ||
+        packageName.isEmpty ||
+        certificateSha1 == null ||
+        !RegExp(r'^[0-9a-fA-F]{40}$').hasMatch(certificateSha1)) {
+      throw const YouTubeApiException(
+        'Could not read the Android package name and signing certificate.',
+      );
+    }
+
+    return {
+      'X-Android-Package': packageName,
+      'X-Android-Cert': certificateSha1,
+    };
   }
 
   YouTubeShort? _parseShort(Map<String, dynamic> item) {
