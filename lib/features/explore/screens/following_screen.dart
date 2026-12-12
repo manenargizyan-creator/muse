@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/muse_avatar.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../providers/follow_provider.dart';
 
 class FollowingScreen extends ConsumerWidget {
@@ -48,8 +49,48 @@ class FollowingScreen extends ConsumerWidget {
     },
   ];
 
+  String _professionLabel(AppLocalizations l10n, String profession) {
+    switch (profession) {
+      case 'Digital artist':
+        return l10n.digitalArtist;
+      case 'Graphic designer':
+        return l10n.graphicDesigner;
+      case 'Photographer':
+        return l10n.photographer;
+      case 'Music producer':
+        return l10n.musicProducer;
+      case 'Developer':
+        return l10n.developer;
+      case 'Creative writer':
+        return l10n.creativeWriter;
+      default:
+        return profession;
+    }
+  }
+
+  String _categoryLabel(AppLocalizations l10n, String category) {
+    switch (category) {
+      case 'Art':
+        return l10n.artCategory;
+      case 'Design':
+        return l10n.designCategory;
+      case 'Photography':
+        return l10n.photographyCategory;
+      case 'Music':
+        return l10n.musicCategory;
+      case 'Technology':
+        return l10n.technologyCategory;
+      case 'Writing':
+        return l10n.writingCategory;
+      default:
+        return category;
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final followedCreators = ref.watch(followedCreatorsProvider);
 
     final followingList = creators
@@ -57,14 +98,14 @@ class FollowingScreen extends ConsumerWidget {
         .toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F5FF),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
-          'My Following',
-          style: TextStyle(fontWeight: FontWeight.w800),
+        title: Text(
+          l10n.myFollowing,
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
-        backgroundColor: Colors.white,
-        foregroundColor: AppColors.text,
+        backgroundColor: theme.cardColor,
+        foregroundColor: theme.colorScheme.onSurface,
         elevation: 0,
       ),
       body: followingList.isEmpty
@@ -80,20 +121,22 @@ class FollowingScreen extends ConsumerWidget {
                       color: AppColors.purple.withValues(alpha: 0.6),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
-                      'No creators yet',
+                    Text(
+                      l10n.noCreatorsYet,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.text,
+                        color: theme.colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Discover creative people and follow '
-                      'their journey.',
+                    Text(
+                      l10n.discoverAndFollow,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.muted, height: 1.5),
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.5,
+                      ),
                     ),
                     const SizedBox(height: 20),
                     FilledButton(
@@ -101,7 +144,7 @@ class FollowingScreen extends ConsumerWidget {
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.purple,
                       ),
-                      child: const Text('Explore creators'),
+                      child: Text(l10n.exploreCreators),
                     ),
                   ],
                 ),
@@ -111,10 +154,10 @@ class FollowingScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
-                  '${followingList.length} creators you follow',
-                  style: const TextStyle(
+                  l10n.followingCreatorsCount(followingList.length),
+                  style: TextStyle(
                     fontSize: 14,
-                    color: AppColors.muted,
+                    color: theme.colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -124,9 +167,9 @@ class FollowingScreen extends ConsumerWidget {
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: theme.cardColor,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: theme.dividerColor),
                     ),
                     child: Row(
                       children: [
@@ -142,22 +185,25 @@ class FollowingScreen extends ConsumerWidget {
                               children: [
                                 Text(
                                   creator['name']!,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.text,
+                                    color: theme.colorScheme.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  creator['profession']!,
-                                  style: const TextStyle(
-                                    color: AppColors.muted,
+                                  _professionLabel(
+                                    l10n,
+                                    creator['profession']!,
+                                  ),
+                                  style: TextStyle(
+                                    color: theme.colorScheme.onSurfaceVariant,
                                     fontSize: 12,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  creator['category']!,
+                                  _categoryLabel(l10n, creator['category']!),
                                   style: const TextStyle(
                                     color: AppColors.purple,
                                     fontSize: 11,
@@ -169,7 +215,7 @@ class FollowingScreen extends ConsumerWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Unfollow',
+                          tooltip: l10n.unfollow,
                           onPressed: () {
                             ref
                                 .read(followedCreatorsProvider.notifier)

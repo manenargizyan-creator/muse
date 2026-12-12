@@ -1,16 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:muse_app/core/widgets/settings_group.dart';
+import 'package:muse_app/core/widgets/settings_tile.dart';
+import 'package:muse_app/core/localization/app_localizations.dart';
+import 'package:muse_app/features/auth/providers/settings_provider.dart';
+
 import '../auth/providers/auth_provider.dart';
+
+import 'screens/account_center_screen.dart';
+import 'screens/about_screen.dart';
+import 'screens/appearance_screen.dart';
+import 'screens/edit_profile_screen.dart';
+import 'screens/help_center_screen.dart';
+import 'screens/language_screen.dart';
+import 'screens/notifications_screen.dart';
+import 'screens/privacy_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
-  static const Color _background = Color(0xFFF8F7FC);
   static const Color _purple = Color(0xFF8064D8);
-  static const Color _text = Color(0xFF242033);
   static const Color _muted = Color(0xFF89869A);
-  static const Color _card = Colors.white;
+
+  String _t(AppLanguage lang, String en, String hy, String ru) {
+    switch (lang) {
+      case AppLanguage.english:
+        return en;
+      case AppLanguage.armenian:
+        return hy;
+      case AppLanguage.russian:
+        return ru;
+    }
+  }
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
     try {
@@ -19,41 +41,54 @@ class SettingsScreen extends ConsumerWidget {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not log out. Please try again.')),
+        SnackBar(
+          content: Text(
+            _t(
+              AppLocalizations.of(context).currentLanguage,
+              'Could not log out. Please try again.',
+              'Չհաջողվեց դուրս գալ։ Փորձիր կրկին։',
+              'Не удалось выйти. Попробуйте ещё раз.',
+            ),
+          ),
+        ),
       );
     }
   }
 
-  void _showLogoutDialog(BuildContext context, WidgetRef ref) {
+  void _showLogoutDialog(
+    BuildContext context,
+    WidgetRef ref,
+    AppLanguage lang,
+  ) {
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
-          title: const Text(
-            'Log out?',
-            style: TextStyle(color: _text, fontWeight: FontWeight.w800),
-          ),
-          content: const Text(
-            'Are you sure you want to log out of your Muse account?',
-            style: TextStyle(color: _muted),
+          title: Text(_t(lang, 'Log out?', 'Դո՞ւրս գալ', 'Выйти?')),
+          content: Text(
+            _t(
+              lang,
+              'Are you sure you want to log out of your Muse account?',
+              'Վստա՞հ ես, որ ցանկանում ես դուրս գալ Muse հաշվից։',
+              'Вы уверены, что хотите выйти из аккаунта Muse?',
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel', style: TextStyle(color: _muted)),
+              child: Text(_t(lang, 'Cancel', 'Չեղարկել', 'Отмена')),
             ),
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
                 _logout(context, ref);
               },
-              child: const Text(
-                'Log Out',
-                style: TextStyle(
+              child: Text(
+                _t(lang, 'Log Out', 'Դուրս գալ', 'Выйти'),
+                style: const TextStyle(
                   color: Colors.red,
                   fontWeight: FontWeight.bold,
                 ),
@@ -65,34 +100,27 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  void _showComingSoon(BuildContext context, String title) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('$title settings are coming soon.'),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: _text,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-      );
+  void _openScreen(BuildContext context, Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final lang = AppLocalizations.of(context).currentLanguage;
+
     return Scaffold(
-      backgroundColor: _background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: _background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: const Text(
-          'Settings',
+        title: Text(
+          _t(lang, 'Settings', 'Կարգավորումներ', 'Настройки'),
           style: TextStyle(
-            color: _text,
+            color: colors.onSurface,
             fontSize: 20,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.5,
@@ -102,91 +130,174 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 36),
         children: [
-          _buildHeader(),
+          _buildHeader(context, lang),
           const SizedBox(height: 28),
 
-          _sectionTitle('YOUR ACCOUNT'),
+          _sectionTitle(
+            _t(lang, 'YOUR ACCOUNT', 'ՔՈ ՀԱՇԻՎԸ', 'ТВОЙ АККАУНТ'),
+            colors,
+          ),
           const SizedBox(height: 12),
-          _settingsGroup([
-            _SettingsTileData(
-              icon: Icons.account_circle_outlined,
-              title: 'Account Center',
-              subtitle: 'Personal details and account security',
-              onTap: () => _showComingSoon(context, 'Account Center'),
-            ),
-            _SettingsTileData(
-              icon: Icons.edit_outlined,
-              title: 'Edit Profile',
-              subtitle: 'Manage your profile information',
-              onTap: () => _showComingSoon(context, 'Edit Profile'),
-            ),
-          ]),
+
+          SettingsGroup(
+            items: [
+              SettingsTile(
+                icon: Icons.account_circle_outlined,
+                title: _t(
+                  lang,
+                  'Account Center',
+                  'Հաշվի կենտրոն',
+                  'Центр аккаунта',
+                ),
+                subtitle: _t(
+                  lang,
+                  'Personal details and account security',
+                  'Անձնական տվյալներ և հաշվի անվտանգություն',
+                  'Личные данные и безопасность аккаунта',
+                ),
+                onTap: () => _openScreen(context, const AccountCenterScreen()),
+              ),
+              SettingsTile(
+                icon: Icons.edit_outlined,
+                title: _t(
+                  lang,
+                  'Edit Profile',
+                  'Խմբագրել պրոֆիլը',
+                  'Редактировать профиль',
+                ),
+                subtitle: _t(
+                  lang,
+                  'Manage your profile information',
+                  'Կառավարիր պրոֆիլիդ տվյալները',
+                  'Управляйте информацией профиля',
+                ),
+                onTap: () => _openScreen(context, const EditProfileScreen()),
+              ),
+            ],
+          ),
 
           const SizedBox(height: 26),
 
-          _sectionTitle('PREFERENCES'),
+          _sectionTitle(
+            _t(lang, 'PREFERENCES', 'ՆԱԽԸՆՏՐՈՒԹՅՈՒՆՆԵՐ', 'НАСТРОЙКИ'),
+            colors,
+          ),
           const SizedBox(height: 12),
-          _settingsGroup([
-            _SettingsTileData(
-              icon: Icons.notifications_none_rounded,
-              title: 'Notifications',
-              subtitle: 'Choose what you want to be notified about',
-              onTap: () => _showComingSoon(context, 'Notifications'),
-            ),
-            _SettingsTileData(
-              icon: Icons.lock_outline_rounded,
-              title: 'Privacy',
-              subtitle: 'Control your visibility and interactions',
-              onTap: () => _showComingSoon(context, 'Privacy'),
-            ),
-            _SettingsTileData(
-              icon: Icons.palette_outlined,
-              title: 'Appearance',
-              subtitle: 'Customize your Muse experience',
-              onTap: () => _showComingSoon(context, 'Appearance'),
-            ),
-            _SettingsTileData(
-              icon: Icons.language_rounded,
-              title: 'Language',
-              subtitle: 'English',
-              onTap: () => _showComingSoon(context, 'Language'),
-            ),
-          ]),
+
+          SettingsGroup(
+            items: [
+              SettingsTile(
+                icon: Icons.notifications_none_rounded,
+                title: _t(lang, 'Notifications', 'Ծանուցումներ', 'Уведомления'),
+                subtitle: _t(
+                  lang,
+                  'Choose what you want to be notified about',
+                  'Ընտրիր, թե ինչ ծանուցումներ ստանալ',
+                  'Выберите, какие уведомления получать',
+                ),
+                onTap: () => _openScreen(context, const NotificationsScreen()),
+              ),
+              SettingsTile(
+                icon: Icons.lock_outline_rounded,
+                title: _t(
+                  lang,
+                  'Privacy',
+                  'Գաղտնիություն',
+                  'Конфиденциальность',
+                ),
+                subtitle: _t(
+                  lang,
+                  'Control your visibility and interactions',
+                  'Կառավարիր տեսանելիությունդ և փոխազդեցությունները',
+                  'Управляйте видимостью и взаимодействиями',
+                ),
+                onTap: () => _openScreen(context, const PrivacyScreen()),
+              ),
+              SettingsTile(
+                icon: Icons.palette_outlined,
+                title: _t(lang, 'Appearance', 'Արտաքին տեսք', 'Внешний вид'),
+                subtitle: _t(
+                  lang,
+                  'Customize your Muse experience',
+                  'Անհատականացրու Muse-ի տեսքը',
+                  'Настройте внешний вид Muse',
+                ),
+                onTap: () => _openScreen(context, const AppearanceScreen()),
+              ),
+              SettingsTile(
+                icon: Icons.language_rounded,
+                title: _t(lang, 'Language', 'Լեզու', 'Язык'),
+                subtitle: _t(
+                  lang,
+                  'Change your app language',
+                  'Փոխիր հավելվածի լեզուն',
+                  'Измените язык приложения',
+                ),
+                onTap: () => _openScreen(context, const LanguageScreen()),
+              ),
+            ],
+          ),
 
           const SizedBox(height: 26),
 
-          _sectionTitle('SUPPORT'),
+          _sectionTitle(_t(lang, 'SUPPORT', 'ՕԳՆՈՒԹՅՈՒՆ', 'ПОДДЕРЖКА'), colors),
           const SizedBox(height: 12),
-          _settingsGroup([
-            _SettingsTileData(
-              icon: Icons.help_outline_rounded,
-              title: 'Help Center',
-              subtitle: 'Get help and find answers',
-              onTap: () => _showComingSoon(context, 'Help Center'),
-            ),
-            _SettingsTileData(
-              icon: Icons.info_outline_rounded,
-              title: 'About Muse',
-              subtitle: 'Learn more about Muse',
-              onTap: () => _showComingSoon(context, 'About Muse'),
-            ),
-          ]),
+
+          SettingsGroup(
+            items: [
+              SettingsTile(
+                icon: Icons.help_outline_rounded,
+                title: _t(
+                  lang,
+                  'Help Center',
+                  'Օգնության կենտրոն',
+                  'Центр помощи',
+                ),
+                subtitle: _t(
+                  lang,
+                  'Get help and find answers',
+                  'Ստացիր օգնություն և գտիր պատասխաններ',
+                  'Получите помощь и найдите ответы',
+                ),
+                onTap: () => _openScreen(context, const HelpCenterScreen()),
+              ),
+              SettingsTile(
+                icon: Icons.info_outline_rounded,
+                title: _t(lang, 'About Muse', 'Muse-ի մասին', 'О Muse'),
+                subtitle: _t(
+                  lang,
+                  'Learn more about Muse',
+                  'Իմացիր ավելին Muse-ի մասին',
+                  'Узнайте больше о Muse',
+                ),
+                onTap: () => _openScreen(context, const AboutScreen()),
+              ),
+            ],
+          ),
 
           const SizedBox(height: 26),
 
-          _sectionTitle('SESSION'),
+          _sectionTitle(_t(lang, 'SESSION', 'ՀԱՇԻՎ', 'СЕАНС'), colors),
           const SizedBox(height: 12),
-          _settingsGroup([
-            _SettingsTileData(
-              icon: Icons.logout_rounded,
-              title: 'Log Out',
-              subtitle: 'Sign out of your account',
-              iconColor: Colors.redAccent,
-              titleColor: Colors.redAccent,
-              showArrow: false,
-              onTap: () => _showLogoutDialog(context, ref),
-            ),
-          ]),
+
+          SettingsGroup(
+            items: [
+              SettingsTile(
+                icon: Icons.logout_rounded,
+                title: _t(lang, 'Log Out', 'Դուրս գալ', 'Выйти'),
+                subtitle: _t(
+                  lang,
+                  'Sign out of your account',
+                  'Դուրս գալ քո հաշվից',
+                  'Выйти из аккаунта',
+                ),
+                iconColor: Colors.redAccent,
+                titleColor: Colors.redAccent,
+                showArrow: false,
+                onTap: () => _showLogoutDialog(context, ref, lang),
+              ),
+            ],
+          ),
 
           const SizedBox(height: 30),
 
@@ -204,7 +315,12 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'Create. Connect. Inspire.',
+                  _t(
+                    lang,
+                    'Create. Connect. Inspire.',
+                    'Ստեղծիր։ Միացիր։ Ոգեշնչիր։',
+                    'Создавай. Общайся. Вдохновляй.',
+                  ),
                   style: TextStyle(
                     color: _muted.withValues(alpha: 0.8),
                     fontSize: 11,
@@ -212,9 +328,12 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Version 1.0.0',
-                  style: TextStyle(color: _muted, fontSize: 11),
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -224,17 +343,22 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context, AppLanguage lang) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFEDE7FF), Color(0xFFE8F0FF)],
+        gradient: LinearGradient(
+          colors: isDark
+              ? [const Color(0xFF302747), const Color(0xFF253247)]
+              : [const Color(0xFFEDE7FF), const Color(0xFFE8F0FF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE5DDFB)),
+        border: Border.all(color: colors.outline.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
@@ -242,7 +366,7 @@ class SettingsScreen extends ConsumerWidget {
             width: 54,
             height: 54,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(18),
             ),
             child: const Icon(
@@ -252,22 +376,36 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 15),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Make Muse yours',
+                  _t(
+                    lang,
+                    'Make Muse yours',
+                    'Դարձրու Muse-ը քոնը',
+                    'Сделай Muse своим',
+                  ),
                   style: TextStyle(
-                    color: _text,
+                    color: colors.onSurface,
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 5),
+                const SizedBox(height: 5),
                 Text(
-                  'Personalize your experience and preferences.',
-                  style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
+                  _t(
+                    lang,
+                    'Personalize your experience and preferences.',
+                    'Անհատականացրու քո փորձառությունն ու նախընտրությունները։',
+                    'Персонализируйте свой опыт и настройки.',
+                  ),
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
@@ -277,139 +415,16 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _sectionTitle(String title) {
+  Widget _sectionTitle(String title, ColorScheme colors) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
       child: Text(
         title,
-        style: const TextStyle(
-          color: _muted,
+        style: TextStyle(
+          color: colors.onSurfaceVariant,
           fontSize: 11,
           fontWeight: FontWeight.w800,
           letterSpacing: 1.4,
-        ),
-      ),
-    );
-  }
-
-  Widget _settingsGroup(List<_SettingsTileData> items) {
-    return Container(
-      decoration: BoxDecoration(
-        color: _card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFEFEFF4)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 18,
-            offset: Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          for (int i = 0; i < items.length; i++) ...[
-            _SettingsTile(data: items[i]),
-            if (i != items.length - 1)
-              const Padding(
-                padding: EdgeInsets.only(left: 62),
-                child: Divider(
-                  height: 1,
-                  thickness: 0.7,
-                  color: Color(0xFFF0EFF4),
-                ),
-              ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingsTileData {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final Color? iconColor;
-  final Color? titleColor;
-  final bool showArrow;
-
-  const _SettingsTileData({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.iconColor,
-    this.titleColor,
-    this.showArrow = true,
-  });
-}
-
-class _SettingsTile extends StatelessWidget {
-  final _SettingsTileData data;
-
-  const _SettingsTile({required this.data});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: data.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: data.iconColor == null
-                      ? const Color(0xFFF1EDFF)
-                      : const Color(0xFFFFEEEE),
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Icon(
-                  data.icon,
-                  color: data.iconColor ?? const Color(0xFF8064D8),
-                  size: 21,
-                ),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      data.title,
-                      style: TextStyle(
-                        color: data.titleColor ?? const Color(0xFF242033),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      data.subtitle,
-                      style: const TextStyle(
-                        color: Color(0xFF89869A),
-                        fontSize: 11,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (data.showArrow)
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Color(0xFFB5B1C2),
-                  size: 22,
-                ),
-            ],
-          ),
         ),
       ),
     );

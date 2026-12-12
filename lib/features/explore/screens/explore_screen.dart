@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/muse_avatar.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../providers/follow_provider.dart';
 
 final exploreUsersProvider =
@@ -40,6 +41,112 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     'Technology',
   ];
 
+<<<<<<< HEAD
+=======
+  final List<Map<String, String>> creators = [
+    {
+      'name': 'Anna Lee',
+      'profession': 'Digital artist',
+      'initials': 'AL',
+      'category': 'Art',
+    },
+    {
+      'name': 'Mika Kim',
+      'profession': 'Graphic designer',
+      'initials': 'MK',
+      'category': 'Design',
+    },
+    {
+      'name': 'James Smith',
+      'profession': 'Photographer',
+      'initials': 'JS',
+      'category': 'Photography',
+    },
+    {
+      'name': 'Ella Rose',
+      'profession': 'Music producer',
+      'initials': 'ER',
+      'category': 'Music',
+    },
+    {
+      'name': 'David Park',
+      'profession': 'Developer',
+      'initials': 'DP',
+      'category': 'Technology',
+    },
+    {
+      'name': 'Sofia White',
+      'profession': 'Creative writer',
+      'initials': 'SW',
+      'category': 'Writing',
+    },
+  ];
+
+  String categoryLabel(AppLocalizations l10n, String category) {
+    switch (category) {
+      case 'All':
+        return l10n.allCategory;
+      case 'Art':
+        return l10n.artCategory;
+      case 'Design':
+        return l10n.designCategory;
+      case 'Photography':
+        return l10n.photographyCategory;
+      case 'Music':
+        return l10n.musicCategory;
+      case 'Writing':
+        return l10n.writingCategory;
+      case 'Technology':
+        return l10n.technologyCategory;
+      default:
+        return category;
+    }
+  }
+
+  String professionLabel(AppLocalizations l10n, String profession) {
+    switch (profession) {
+      case 'Digital artist':
+        return l10n.digitalArtist;
+      case 'Graphic designer':
+        return l10n.graphicDesigner;
+      case 'Photographer':
+        return l10n.photographer;
+      case 'Music producer':
+        return l10n.musicProducer;
+      case 'Developer':
+        return l10n.developer;
+      case 'Creative writer':
+        return l10n.creativeWriter;
+      default:
+        return profession;
+    }
+  }
+
+  List<Map<String, String>> getFilteredCreators(AppLocalizations l10n) {
+    final query = searchController.text.trim().toLowerCase();
+
+    return creators.where((creator) {
+      final name = creator['name']!.toLowerCase();
+      final profession = professionLabel(
+        l10n,
+        creator['profession']!,
+      ).toLowerCase();
+      final category = categoryLabel(l10n, creator['category']!).toLowerCase();
+
+      final matchesSearch =
+          query.isEmpty ||
+          name.contains(query) ||
+          profession.contains(query) ||
+          category.contains(query);
+
+      final matchesCategory =
+          selectedCategory == 'All' || creator['category'] == selectedCategory;
+
+      return matchesSearch && matchesCategory;
+    }).toList();
+  }
+
+>>>>>>> 8411b89 (Update project)
   @override
   void dispose() {
     searchController.dispose();
@@ -78,23 +185,34 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     final usersAsync = ref.watch(exploreUsersProvider);
+=======
+    final l10n = AppLocalizations.of(context);
+    final visibleCreators = getFilteredCreators(l10n);
+    final colorScheme = Theme.of(context).colorScheme;
+>>>>>>> 8411b89 (Update project)
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Explore',
+          Text(
+            l10n.explore,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w900,
-              color: AppColors.text,
+              color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 6),
+<<<<<<< HEAD
           const Text(
             'Discover real people in the Muse community.',
+=======
+          Text(
+            l10n.exploreSubtitle,
+>>>>>>> 8411b89 (Update project)
             style: TextStyle(color: AppColors.muted, fontSize: 14),
           ),
           const SizedBox(height: 22),
@@ -103,7 +221,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             controller: searchController,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
+<<<<<<< HEAD
               hintText: 'Search people or usernames',
+=======
+              hintText: l10n.searchCreatorsHint,
+>>>>>>> 8411b89 (Update project)
               prefixIcon: const Icon(Icons.search),
               suffixIcon: searchController.text.isNotEmpty
                   ? IconButton(
@@ -118,12 +240,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           ),
           const SizedBox(height: 24),
 
+<<<<<<< HEAD
           const Text(
             'Categories',
+=======
+          // Categories
+          Text(
+            l10n.categories,
+>>>>>>> 8411b89 (Update project)
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: AppColors.text,
+              color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 12),
@@ -139,7 +267,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 final isSelected = selectedCategory == category;
 
                 return ChoiceChip(
-                  label: Text(category),
+                  label: Text(categoryLabel(l10n, category)),
                   selected: isSelected,
                   onSelected: (selected) {
                     if (!selected) return;
@@ -148,9 +276,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     });
                   },
                   selectedColor: AppColors.purpleLight,
-                  backgroundColor: Colors.white,
+                  backgroundColor: colorScheme.surface,
                   labelStyle: TextStyle(
-                    color: isSelected ? AppColors.purple : AppColors.text,
+                    color: isSelected
+                        ? AppColors.purple
+                        : colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                   side: BorderSide(
@@ -172,28 +302,34 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 colors: [AppColors.purple, AppColors.blue],
               ),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Find your creative community',
-                  style: TextStyle(
+                  l10n.findCreativeCommunity,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(
+<<<<<<< HEAD
                   'Meet real creators, share ideas and discover '
                   'new collaborations.',
                   style: TextStyle(color: Colors.white, height: 1.4),
+=======
+                  l10n.meetCreatorsDescription,
+                  style: const TextStyle(color: Colors.white, height: 1.4),
+>>>>>>> 8411b89 (Update project)
                 ),
               ],
             ),
           ),
           const SizedBox(height: 25),
 
+<<<<<<< HEAD
           usersAsync.when(
             loading: () => const Padding(
               padding: EdgeInsets.all(35),
@@ -221,9 +357,43 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     error.toString(),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
+=======
+          // Creators section
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.creatorsToDiscover,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              Text(
+                '${visibleCreators.length} ${l10n.creators}',
+                style: const TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          if (visibleCreators.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 30),
+              child: Center(
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.search_off_rounded,
+                      size: 42,
+>>>>>>> 8411b89 (Update project)
                       color: AppColors.muted,
                       fontSize: 11,
                     ),
+<<<<<<< HEAD
                   ),
                 ],
               ),
@@ -299,6 +469,37 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               );
             },
           ),
+=======
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.noCreatorsFound,
+                      style: TextStyle(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      l10n.tryAnotherSearch,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            ...visibleCreators.map(
+              (creator) => _CreatorCard(
+                creator: creator,
+                profession: professionLabel(l10n, creator['profession']!),
+                category: categoryLabel(l10n, creator['category']!),
+                l10n: l10n,
+              ),
+            ),
+>>>>>>> 8411b89 (Update project)
         ],
       ),
     );
@@ -306,10 +507,24 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 }
 
 class _CreatorCard extends ConsumerWidget {
+<<<<<<< HEAD
   const _CreatorCard({required this.userId, required this.userData});
 
   final String userId;
   final Map<String, dynamic> userData;
+=======
+  const _CreatorCard({
+    required this.creator,
+    required this.profession,
+    required this.category,
+    required this.l10n,
+  });
+
+  final Map<String, String> creator;
+  final String profession;
+  final String category;
+  final AppLocalizations l10n;
+>>>>>>> 8411b89 (Update project)
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -319,17 +534,22 @@ class _CreatorCard extends ConsumerWidget {
     final photoUrl = (userData['photoUrl'] ?? '').toString();
 
     final followedCreators = ref.watch(followedCreatorsProvider);
+<<<<<<< HEAD
     final isFollowing = followedCreators.contains(userId);
 
     final initials = name.trim().isEmpty
         ? 'M'
         : name.trim().split(' ').take(2).map((part) => part[0]).join();
+=======
+    final isFollowing = followedCreators.contains(creatorId);
+    final colorScheme = Theme.of(context).colorScheme;
+>>>>>>> 8411b89 (Update project)
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
       ),
@@ -346,6 +566,7 @@ class _CreatorCard extends ConsumerWidget {
           const SizedBox(width: 12),
 
           Expanded(
+<<<<<<< HEAD
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -357,6 +578,43 @@ class _CreatorCard extends ConsumerWidget {
                     fontWeight: FontWeight.w800,
                     color: AppColors.text,
                   ),
+=======
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () {
+                context.push('/creator', extra: creator);
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      creator['name']!,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      profession,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      category,
+                      style: const TextStyle(
+                        color: AppColors.purple,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+>>>>>>> 8411b89 (Update project)
                 ),
                 if (username.isNotEmpty) ...[
                   const SizedBox(height: 3),
@@ -393,14 +651,16 @@ class _CreatorCard extends ConsumerWidget {
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               foregroundColor: isFollowing ? AppColors.purple : Colors.white,
-              backgroundColor: isFollowing ? Colors.white : AppColors.purple,
+              backgroundColor: isFollowing
+                  ? colorScheme.surface
+                  : AppColors.purple,
               side: const BorderSide(color: AppColors.purple),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
             child: Text(
-              isFollowing ? 'Following' : 'Follow',
+              isFollowing ? l10n.following : l10n.follow,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
           ),

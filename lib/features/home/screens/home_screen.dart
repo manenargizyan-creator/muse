@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/muse_avatar.dart';
 import '../../../core/widgets/muse_section_title.dart';
+import '../../../core/localization/app_localizations.dart';
+
 import '../../explore/screens/explore_screen.dart';
 import '../../content/screens/create_screen.dart';
 import '../../messaging/screens/messages_screen.dart';
@@ -23,16 +25,18 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
 
-  final List<Widget> pages = const [
-    HomeContent(),
-    ExploreScreen(),
-    CreateScreen(),
-    MessagesScreen(),
-    ProfileScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    final pages = [
+      const HomeContent(),
+      const ExploreScreen(),
+      const CreateScreen(),
+      const MessagesScreen(),
+      const ProfileScreen(),
+    ];
+
     return Scaffold(
       body: IndexedStack(index: selectedIndex, children: pages),
       bottomNavigationBar: NavigationBar(
@@ -42,31 +46,31 @@ class _HomeScreenState extends State<HomeScreen> {
             selectedIndex = index;
           });
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
+            label: l10n.home,
           ),
           NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Explore',
+            icon: const Icon(Icons.explore_outlined),
+            selectedIcon: const Icon(Icons.explore_rounded),
+            label: l10n.explore,
           ),
           NavigationDestination(
-            icon: Icon(Icons.add_circle_outline_rounded),
-            selectedIcon: Icon(Icons.add_circle_rounded),
-            label: 'Create',
+            icon: const Icon(Icons.add_circle_outline_rounded),
+            selectedIcon: const Icon(Icons.add_circle_rounded),
+            label: l10n.create,
           ),
           NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline_rounded),
-            selectedIcon: Icon(Icons.chat_bubble_rounded),
-            label: 'Messages',
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            selectedIcon: const Icon(Icons.chat_bubble_rounded),
+            label: l10n.messages,
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
+            icon: const Icon(Icons.person_outline_rounded),
+            selectedIcon: const Icon(Icons.person_rounded),
+            label: l10n.profile,
           ),
         ],
       ),
@@ -79,6 +83,8 @@ class HomeContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return SafeArea(
       child: CustomScrollView(
         slivers: [
@@ -90,37 +96,33 @@ class HomeContent extends StatelessWidget {
                 children: [
                   _buildHeader(context),
                   const SizedBox(height: 26),
-                  _buildWelcome(),
+                  _buildWelcome(l10n),
                   const SizedBox(height: 24),
-                  const MuseSectionTitle(title: 'Creative circle'),
+                  MuseSectionTitle(title: l10n.creativeCircle),
                   const SizedBox(height: 14),
                   const StoriesSection(),
                   const SizedBox(height: 28),
-                  const MuseSectionTitle(
-                    title: 'Your inspiration feed',
-                    action: 'Latest',
+                  MuseSectionTitle(
+                    title: l10n.inspirationFeed,
+                    action: l10n.latest,
                   ),
                   const SizedBox(height: 14),
-                  const PostCard(
+                  PostCard(
                     initials: 'AL',
                     author: 'Anna Lee',
-                    profession: 'Digital artist',
-                    description:
-                        'Exploring new colors, forms and creative directions. '
-                        'Every little detail can become inspiration.',
-                    category: 'Digital Art',
+                    profession: l10n.digitalArtist,
+                    description: l10n.annaDescription,
+                    category: l10n.digitalArt,
                     likes: '248',
                     comments: '32',
                   ),
                   const SizedBox(height: 16),
-                  const PostCard(
+                  PostCard(
                     initials: 'MK',
                     author: 'Mika Kim',
-                    profession: 'Graphic designer',
-                    description:
-                        'A new visual concept inspired by minimalism '
-                        'and contemporary design.',
-                    category: 'Design',
+                    profession: l10n.graphicDesigner,
+                    description: l10n.mikaDescription,
+                    category: l10n.design,
                     likes: '186',
                     comments: '21',
                   ),
@@ -198,13 +200,13 @@ class HomeContent extends StatelessWidget {
     );
   }
 
-  Widget _buildWelcome() {
+  Widget _buildWelcome(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Create. Connect. Inspire.',
-          style: TextStyle(
+        Text(
+          l10n.welcome,
+          style: const TextStyle(
             fontSize: 25,
             fontWeight: FontWeight.w800,
             color: AppColors.text,
@@ -213,7 +215,7 @@ class HomeContent extends StatelessWidget {
         ),
         const SizedBox(height: 7),
         Text(
-          'A space where creative minds grow together.',
+          l10n.welcomeSubtitle,
           style: TextStyle(fontSize: 14, color: AppColors.muted),
         ),
       ],
@@ -226,6 +228,7 @@ class StoriesSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final storiesAsync = ref.watch(activeStoriesProvider);
 
     return SizedBox(
@@ -249,7 +252,7 @@ class StoriesSection extends ConsumerWidget {
               error: (error, stackTrace) {
                 return Center(
                   child: Text(
-                    'Stories unavailable',
+                    l10n.storiesUnavailable,
                     style: TextStyle(color: AppColors.muted, fontSize: 12),
                   ),
                 );
@@ -267,7 +270,7 @@ class StoriesSection extends ConsumerWidget {
                   return Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Share your first story!',
+                      l10n.shareFirstStory,
                       style: TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                   );
@@ -295,6 +298,8 @@ class _YourStoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
@@ -330,11 +335,11 @@ class _YourStoryItem extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Your Story',
+            Text(
+              l10n.yourStory,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -526,4 +531,3 @@ class PostCard extends StatelessWidget {
     );
   }
 }
-

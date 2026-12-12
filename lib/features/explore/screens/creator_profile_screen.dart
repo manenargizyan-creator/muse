@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/muse_avatar.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../providers/follow_provider.dart';
 
 class CreatorProfileScreen extends ConsumerWidget {
@@ -12,17 +13,18 @@ class CreatorProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final followedCreators = ref.watch(followedCreatorsProvider);
 
     final creatorId = creator['name']!;
     final isFollowing = followedCreators.contains(creatorId);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F5FF),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Creator Profile'),
-        backgroundColor: Colors.white,
-        foregroundColor: AppColors.text,
+        title: Text(l10n.creatorProfile),
+        backgroundColor: Theme.of(context).cardColor,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
       ),
       body: ListView(
@@ -37,10 +39,10 @@ class CreatorProfileScreen extends ConsumerWidget {
           Center(
             child: Text(
               creator['name']!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
-                color: AppColors.text,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),
@@ -50,7 +52,10 @@ class CreatorProfileScreen extends ConsumerWidget {
           Center(
             child: Text(
               creator['profession']!,
-              style: const TextStyle(fontSize: 14, color: AppColors.muted),
+              style: TextStyle(
+                fontSize: 14,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
 
@@ -84,7 +89,9 @@ class CreatorProfileScreen extends ConsumerWidget {
                     .toggleFollow(creatorId);
               },
               style: OutlinedButton.styleFrom(
-                backgroundColor: isFollowing ? Colors.white : AppColors.purple,
+                backgroundColor: isFollowing
+                    ? Colors.transparent
+                    : AppColors.purple,
                 foregroundColor: isFollowing ? AppColors.purple : Colors.white,
                 side: const BorderSide(color: AppColors.purple),
                 shape: RoundedRectangleBorder(
@@ -92,7 +99,7 @@ class CreatorProfileScreen extends ConsumerWidget {
                 ),
               ),
               child: Text(
-                isFollowing ? 'Following' : 'Follow',
+                isFollowing ? l10n.following : l10n.follow,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -100,36 +107,38 @@ class CreatorProfileScreen extends ConsumerWidget {
 
           const SizedBox(height: 30),
 
-          const Text(
-            'About',
+          Text(
+            l10n.about,
             style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.w800,
-              color: AppColors.text,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
 
           const SizedBox(height: 10),
 
           Text(
-            '${creator['name']} is a creative '
-            '${creator['profession']!.toLowerCase()} '
-            'interested in ${creator['category']!.toLowerCase()}.',
-            style: const TextStyle(
+            l10n.creatorAbout(
+              creator['name']!,
+              creator['profession']!,
+              creator['category']!,
+            ),
+            style: TextStyle(
               fontSize: 14,
               height: 1.6,
-              color: AppColors.muted,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
 
           const SizedBox(height: 28),
 
-          const Text(
-            'Portfolio',
+          Text(
+            l10n.portfolio,
             style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.w800,
-              color: AppColors.text,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
 
@@ -138,18 +147,23 @@ class CreatorProfileScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.border),
             ),
-            child: const Column(
+            child: Column(
               children: [
-                Icon(Icons.palette_outlined, size: 38, color: AppColors.purple),
-                SizedBox(height: 10),
+                const Icon(
+                  Icons.palette_outlined,
+                  size: 38,
+                  color: AppColors.purple,
+                ),
+                const SizedBox(height: 10),
                 Text(
-                  'No projects published yet.',
+                  l10n.noProjectsPublished,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.muted,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
