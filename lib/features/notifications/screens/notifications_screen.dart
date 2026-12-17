@@ -15,93 +15,104 @@ class NotificationsScreen extends ConsumerWidget {
       notificationProvider.notifier.select((notifier) => notifier.unreadCount),
     );
 
-    return SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 12, 16),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Notifications',
-                    style: TextStyle(
-                      fontSize: 27,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.text,
-                    ),
-                  ),
-                ),
-                if (unreadCount > 0)
-                  TextButton(
-                    onPressed: () {
-                      ref.read(notificationProvider.notifier).markAllAsRead();
-                    },
-                    child: const Text(
-                      'Mark all read',
-                      style: TextStyle(
-                        color: AppColors.purple,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-
-          if (unreadCount > 0)
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              padding: const EdgeInsets.fromLTRB(20, 18, 12, 16),
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFECE6FF),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+                  const SizedBox(width: 12),
+                  const Expanded(
                     child: Text(
-                      '$unreadCount unread',
-                      style: const TextStyle(
-                        color: AppColors.purple,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
+                      'Notifications',
+                      style: TextStyle(
+                        fontSize: 27,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.text,
                       ),
+                    ),
+                  ),
+                  if (unreadCount > 0)
+                    TextButton(
+                      onPressed: () {
+                        ref.read(notificationProvider.notifier).markAllAsRead();
+                      },
+                      child: const Text(
+                        'Mark all read',
+                        style: TextStyle(
+                          color: AppColors.purple,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  IconButton(
+                    tooltip: 'Back',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: AppColors.text,
+                      size: 20,
                     ),
                   ),
                 ],
               ),
             ),
+            if (unreadCount > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(32, 0, 20, 16),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFECE6FF),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '$unreadCount unread',
+                        style: const TextStyle(
+                          color: AppColors.purple,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            Expanded(
+              child: notifications.isEmpty
+                  ? const _EmptyNotifications()
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: notifications.length,
+                      itemBuilder: (context, index) {
+                        final notification = notifications[index];
 
-          Expanded(
-            child: notifications.isEmpty
-                ? _EmptyNotifications()
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    itemCount: notifications.length,
-                    itemBuilder: (context, index) {
-                      final notification = notifications[index];
-
-                      return NotificationTile(
-                        notification: notification,
-                        onTap: () {
-                          ref
-                              .read(notificationProvider.notifier)
-                              .markAsRead(notification.id);
-                        },
-                        onDelete: () {
-                          ref
-                              .read(notificationProvider.notifier)
-                              .deleteNotification(notification.id);
-                        },
-                      );
-                    },
-                  ),
-          ),
-        ],
+                        return NotificationTile(
+                          notification: notification,
+                          onTap: () {
+                            ref
+                                .read(notificationProvider.notifier)
+                                .markAsRead(notification.id);
+                          },
+                          onDelete: () {
+                            ref
+                                .read(notificationProvider.notifier)
+                                .deleteNotification(notification.id);
+                          },
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
